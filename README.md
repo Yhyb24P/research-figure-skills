@@ -1,58 +1,60 @@
-# Research Figure (`rfig`)
+# Research Figure（`rfig`）
 
-**Formal scientific figure specification, true-to-size Python multi-panel composer (`FigureBoard`), journal policy engine, standalone geometric/CVD/claim-data auditor (`rfig check`), and zero-dependency local MCP server (`rfig mcp`).**
+**简体中文** | [English](README.en.md)
+
+**面向学术论文与科研展示的正式绘图规范、精确印刷尺寸（mm）Python 多面板拼版引擎（`FigureBoard`）、期刊策略引擎、独立预检与色盲审计工具（`rfig check`），以及零外部依赖的本地 MCP 服务（`rfig mcp`）。**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Release: v3.0.0](https://img.shields.io/badge/Release-v3.0.0-0072B2.svg)](CHANGELOG.md)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
 
-Research Figure runs entirely locally with no telemetry, preserves raw data and primary-image hashes, enforces no-fabrication gates, and never claims publisher endorsement or editorial acceptance.
+全流程本地运行、默认零遥测、保留原始数据与原始研究图像哈希、强制执行防编造门禁，且绝不宣称“期刊认证”或“保证录用”。
 
-![Flagship 5-panel Nature double-column showcase (183 x 112 mm)](examples/nature_multipanel/outputs/FigShowcase.png)
+![Nature 双栏 5 面板旗舰示例（183 x 112 mm）](examples/nature_multipanel/outputs/FigShowcase.png)
 
-*Generated at exact Nature double-column dimensions (`183 × 112 mm`) by [examples/nature_multipanel/build_figure.py](examples/nature_multipanel/build_figure.py) and passed `rfig check --journal nature --strict`. See also its 4-way color-vision deficiency and grayscale proof sheet ([accessibility_proof.png](examples/nature_multipanel/outputs/accessibility_proof.png)).*
-
----
-
-## Why Research Figure
-
-Most scientific plotting workflows break down between exploratory scripts and submission: figures are drawn at arbitrary sizes and scaled down later, panels are manually dragged in Illustrator (breaking reproducibility), bars hide raw sample distributions, color palettes fail in grayscale or red-green CVD, and AI coding agents lack deterministic guardrails.
-
-Research Figure solves this as a single self-contained specification and Python/CLI/MCP toolkit:
-
-1. **Authoritative Agent Specification** ([SKILL.md](SKILL.md), [AGENTS.md](AGENTS.md), [skills/research-figure/rules/](skills/research-figure/rules/)): One unified `research-figure` Skill with 5 modular on-demand rule documents covering message-first design (*Nature Human Behaviour*, 2026), quantitative plot honesty, colorblind-safe typography, lossless microscopy/structure assembly, and audit/submission.
-2. **True-to-Size Python Multi-Panel Composer (`FigureBoard`)**: Every panel is a plain Python function `def panel_a(ax, data)` drawn directly at exact journal physical width (mm), with `GridSpec` or freeform mm slots, automatic bold panel lettering, one-parameter `paper` / `slides` / `poster` scaling, inset axes, factual caption drafting, and lossless microscopy panels (`place_image` with explicit `um_per_px` scale bars and ROI boxes).
-3. **Standalone Publication Auditor (`rfig check` / `check_figure`)**: Works on **any** PDF, SVG, PNG, or live Matplotlib/Seaborn `Figure` (even without using `FigureBoard`). Checks off-page text clipping (`INFINITE_RECT`), cross-line label overlap, outline font embedding (Type 3 warning), rasterized-PDF detection, minimum print font size, physical mm dimensions, effective DPI, Machado (2009) deuteranopia/protanopia + grayscale proof sheets, duplicate raster tile screening, and bidirectional claim-vs-data consistency.
-4. **Scoped Journal Policy & Evidence Compiler (`rfig render` / `rfig package`)**: Evaluates rules keyed by `(publisher, journal, article_type, submission_phase, artifact_class)`, tracks snapshot freshness, blocks forbidden primary-image edits and disallowed generative AI backends, supports audited CSV/TSV/JSON transformations (`dropna`, `filter`, `log10`, `log2`), renders topological evidence-bound SVG schematics (`rfig schematic`), and builds submission bundles.
-5. **Zero-Dependency Local MCP Server (`rfig mcp`)**: Standard stdio JSON-RPC 2.0 server exposing 8 atomic tools and `rfig://` specification resources directly to Claude Code, Codex, Antigravity, Cursor, or OpenCode.
-
-### Scope Boundary
-
-- **Owned by `research-figure`**: Quantitative experimental/statistical plots, multi-panel manuscript figures, lossless microscopy/gel/blot assembly, molecular structure render layouts (PyMOL/ChimeraX outputs + vector overlays), evidence-bound scientific schematics (`SemanticGraph`), and submission preflight/packaging.
-- **Out of scope**: General software architecture diagrams, UML, cloud topologies, product flowcharts, or commercial infographics (keep a dedicated engineering diagram skill such as `fireworks-tech-graph` for those).
+*上图由 [examples/nature_multipanel/build_figure.py](examples/nature_multipanel/build_figure.py) 按 Nature 双栏精确物理尺寸（`183 × 112 mm`）一次脚本生成，并通过 `rfig check --journal nature --strict` 全部核查；配套四联色盲与灰度校验图见 [accessibility_proof.png](examples/nature_multipanel/outputs/accessibility_proof.png)。*
 
 ---
 
-## Repository Structure
+## 为什么做 Research Figure
 
-| Path | Responsibility |
+科研绘图从分析脚本到论文投稿之间常见五个断点：先按默认大图画完再缩小导致字号与线宽失真、子图导出后再进 Illustrator 手动拖拽拼装破坏可复现性、柱状图掩盖个体样本分布、配色在红绿色盲或黑白打印下无法区分、以及 AI Agent 缺乏可执行的约束与审图闭环。
+
+Research Figure 将这些环节收拢为一套自包含的正式规范与 Python / CLI / MCP 工具链：
+
+1. **单一权威 Agent 规范**（[SKILL.md](SKILL.md)、[AGENTS.md](AGENTS.md)、[skills/research-figure/rules/](skills/research-figure/rules/)）：统一 `research-figure` 技能与 5 份按需加载的领域规则，覆盖五秒核心主张设计（*Nature Human Behaviour*, 2026）、定量统计诚信、色盲安全配色与印刷字号、显微/结构无损拼版，以及审计与投稿打包。
+2. **真毫米尺寸 Python 多面板拼版（`FigureBoard`）**：每个子图写成独立 Python 函数 `def panel_a(ax, data)`，从画布创建起即按目标期刊物理宽度（mm）渲染；支持 `GridSpec` 与自由 mm 槽位、自动加粗面板字母、一键切换 `paper` / `slides` / `poster` 等比缩放、内嵌放大子图（`place_inset`）、事实性图注起草（`draft_caption`），以及无损显微面板（`place_image`，强制显式 `um_per_px` 标定比例尺与 ROI 框）。
+3. **独立出版审计引擎（`rfig check` / `check_figure`）**：可脱离自家渲染器，直接审计**任意**外部 Matplotlib/Seaborn 图表或 PDF/SVG/PNG。覆盖页面外裁切文字检测（PyMuPDF `INFINITE_RECT`）、跨行标签重叠检测、轮廓字体嵌入（Type 3 点阵字体警告）、假矢量栅格 PDF 识别、印刷字号下限、精确 mm 尺寸、真实有效 DPI、Machado (2009) 红绿色盲 + 灰度四联校验图、显微非背景重复区块筛查，以及双向主张-数据一致性核对。
+4. **期刊策略与证据契约编译器（`rfig render` / `rfig package`）**：按 `(publisher, journal, article_type, submission_phase, artifact_class)` 路由规则并跟踪快照时效，阻断禁止的原始图像修图与生成式 AI 能力；支持 CSV/TSV/JSON 与显式可审计预处理变换（`dropna`、`filter`、`log10`、`log2`）；内置拓扑分层证据绑定 SVG 示意图（`rfig schematic`）与投稿打包目录生成。
+5. **零外部依赖本地 MCP 服务（`rfig mcp`）**：基于标准库实现 stdio JSON-RPC 2.0 MCP 服务，向 Claude Code、Codex、Antigravity、Cursor、OpenCode 直接提供 8 个原子工具与 6 份 `rfig://` 规范资源。
+
+### 职责边界
+
+- **本技能专管**：定量统计与实验数据图、多面板期刊论文图、显微/凝胶/免疫印迹原始图无损拼版、分子/蛋白结构外源渲染图整合（PyMOL/ChimeraX 导出 + 矢量注释）、证据绑定科研机制示意图（`SemanticGraph`），以及投稿预检与溯源打包。
+- **不在本技能范围**：通用软件架构图、UML、云基础设施拓扑、产品流程图与商业信息图（建议交由专门的工程绘图技能如 `fireworks-tech-graph` 处理）。
+
+---
+
+## 仓库结构
+
+| 路径 | 职责 |
 |---|---|
-| [SKILL.md](SKILL.md) | Root Agent Skill entry point (direct symlink compatible with `~/.agents/skills`, `~/.codex/skills`, `~/.claude/skills`) |
-| [AGENTS.md](AGENTS.md) | Agent operating workflow, dual-track strategy, non-negotiable integrity red lines, and on-demand rule routing |
-| [skills/research-figure/](skills/research-figure/) | Synced public Skill bundle (`SKILL.md` + 5 modular `rules/*.md`) mirrored from packaged wheel resources |
-| [src/research_figures/](src/research_figures/) | Modular Python package: `style`, `stats`, `board`, `contracts`, `rules`, `render`, `audit`, `agent`, `mcp_server`, `cli`, and `core` compatibility facade |
-| [src/research_figures/resources/](src/research_figures/resources/) | Canonical wheel-bundled profiles, source registry, JSON schema, Skill rules, templates, and self-test fixtures |
-| [profiles/](profiles/) & [references/sources.yaml](references/sources.yaml) | Synced journal policy profiles (Nature, Science, Cell, PNAS, IEEE, generic) and dated source registry |
-| [examples/nature_multipanel/](examples/nature_multipanel/) | Flagship 5-panel `183 × 112 mm` Nature double-column showcase + strict audit report + CVD proof |
-| [examples/basic_contract/](examples/basic_contract/) | End-to-end declarative `FigureContract`, `SemanticGraph`, rendered outputs, and submission bundle |
-| [packages/npm/](packages/npm/) | Thin cross-platform npm CLI wrapper (`@yhyb24p/research-figure`) and Linux x64 PyApp native launcher package |
-| [tests/](tests/) | Unit and integration suite (`test_core_pipeline.py`, `test_productization.py`, `test_publication_suite.py`) |
+| [SKILL.md](SKILL.md) | 根目录 Agent Skill 入口（可直接软链挂载至 `~/.agents/skills`、`~/.codex/skills`、`~/.claude/skills`） |
+| [AGENTS.md](AGENTS.md) | Agent 工作顺序、双轨构建策略、不可突破的数据诚信红线与按需规则路由 |
+| [skills/research-figure/](skills/research-figure/) | 与 wheel 内置资源同步的公开 Skill 目录（`SKILL.md` + 5 份模块化 `rules/*.md`） |
+| [src/research_figures/](src/research_figures/) | 模块化 Python 包：`style`、`stats`、`board`、`contracts`、`rules`、`render`、`audit`、`agent`、`mcp_server`、`cli` 及 `core` 兼容层 |
+| [src/research_figures/resources/](src/research_figures/resources/) | 单一真相源（随 wheel 打包）：期刊配置、官方来源表、JSON Schema、Skill 规则、项目模板与自检样例 |
+| [profiles/](profiles/) 与 [references/sources.yaml](references/sources.yaml) | 同步镜像的期刊策略配置（Nature、Science、Cell、PNAS、IEEE、generic）与带日期的来源登记表 |
+| [examples/nature_multipanel/](examples/nature_multipanel/) | 183×112 mm Nature 双栏 5 面板旗舰示例、严格审计报告与色盲校验图 |
+| [examples/basic_contract/](examples/basic_contract/) | 声明式 `FigureContract`、`SemanticGraph`、渲染产物与投稿打包完整示例 |
+| [packages/npm/](packages/npm/) | 跨平台薄包装 npm CLI（`@yhyb24p/research-figure`）与 Linux x64 PyApp 原生启动器包 |
+| [tests/](tests/) | 单元与集成测试套件（`test_core_pipeline.py`、`test_productization.py`、`test_publication_suite.py`） |
 
 ---
 
-## Installation
+## 安装方式
 
-### Python (recommended, Linux / macOS / Windows, Python 3.11+)
+### Python 安装（推荐，支持 Linux / macOS / Windows，Python 3.11+）
 
 ```bash
 uv tool install research-figure-skills
@@ -60,29 +62,29 @@ rfig doctor
 rfig self-test
 ```
 
-From a local clone:
+从本地克隆运行：
 
 ```bash
 uv sync --all-groups
 uv run rfig doctor
 ```
 
-### npm (Linux x64 native launcher)
+### npm 安装（Linux x64 原生启动器）
 
 ```bash
 npm install -g @yhyb24p/research-figure
 rfig setup
 ```
 
-### Mount as an Agent Skill
+### 挂载为 Agent Skill
 
 ```bash
-# Option A: Direct symlink from a local clone (updates take effect immediately)
+# 方式 A：直接软链本地仓库（推荐，仓内规范更新即时生效）
 ln -s /path/to/research-figure-skills ~/.agents/skills/research-figure
 ln -s /path/to/research-figure-skills ~/.codex/skills/research-figure
 ln -s /path/to/research-figure-skills ~/.claude/skills/research-figure
 
-# Option B: Copy-based install from the installed wheel (supports codex, claude, antigravity, opencode, generic)
+# 方式 B：从已安装的 wheel 复制安装（支持 codex / claude / antigravity / opencode / generic）
 rfig agent detect
 rfig agent install --agent claude --project .
 rfig agent status --agent claude --project .
@@ -90,11 +92,11 @@ rfig agent status --agent claude --project .
 
 ---
 
-## Quick Start
+## 快速上手
 
-### 1. Python Multi-Panel Workflow (`FigureBoard`)
+### 1. Python 多面板工作流（`FigureBoard`，真实论文主推）
 
-Scaffold a journal-sized script and contract, or compose panels directly in Python:
+先查期刊预设与数据表结构，再生成脚手架或直接编写子图函数：
 
 ```bash
 rfig presets
@@ -129,26 +131,26 @@ report = inspect(out / "Fig1.pdf", journal="nature", cvd_proof_path=out / "acces
 print(report["overall"])
 ```
 
-Switch `medium="slides"` or `medium="poster"` to rescale physical dimensions, typography, and line widths proportionally from the exact same panel code.
+将 `medium="paper"` 改为 `"slides"` 或 `"poster"`，即可在零修改子图代码的前提下等比缩放画布、字号与线宽。
 
-### 2. Standalone Audit for Any Matplotlib / Seaborn / PDF Figure
+### 2. 独立审计任意 Matplotlib / Seaborn / PDF 图表
 
 ```python
 from research_figures import check_figure
 
-# Works on any existing Matplotlib or Seaborn Figure
+# 适用于任意外部 Matplotlib 或 Seaborn Figure
 report = check_figure(fig, journal="nature", out_dir="outputs/Fig1", cvd_proof=True)
 ```
 
 ```bash
-# Audit any external PDF/SVG/PNG and write a Markdown report + 4-way CVD proof
+# 审计任意 PDF/SVG/PNG，输出 Markdown 报告与四联色盲校验图
 rfig check outputs/Fig1/Fig1.pdf --journal nature --cvd-proof --strict --format md --out outputs/Fig1/audit-report.md
 
-# Screen raw microscopy/blot images for non-background tile duplication
+# 筛查原始显微/免疫印迹图像的非背景区块重复
 rfig check raw/western_blot.png --screen-duplication --cvd-proof
 ```
 
-### 3. Declarative Contract & Submission Packaging
+### 3. 声明式契约编译与投稿打包
 
 ```bash
 rfig validate examples/basic_contract/figure.contract.yaml
@@ -160,44 +162,44 @@ rfig package examples/basic_contract/figure.contract.yaml --submission
 
 ---
 
-## Journal Presets & Palettes
+## 内置期刊预设与色盲安全调色板
 
-| Journal | Single (mm) | 1.5-Col (mm) | Double (mm) | Max Height (mm) | Panel Case | Font Floor / Rec | Snapshot Status |
+| 期刊 | 单栏 (mm) | 1.5 栏 (mm) | 双栏 (mm) | 最大高度 (mm) | Panel 字母 | 最小 / 推荐字号 | 快照状态 |
 |---|---:|---:|---:|---:|---|---|---|
-| Nature | 89 | 120 | 183 | 170 | lowercase (`a, b`) | 5 pt / 7 pt | `VERIFIED` (2026-09-11) |
-| Science | 55 | 120 | 175 | 225 | uppercase (`A, B`) | 6 pt / 7 pt | `PROVISIONAL` |
-| Cell | 85 | 114 | 174 | 230 | uppercase (`A, B`) | 6 pt / 8 pt | `PROVISIONAL` |
-| PNAS | 87 | 114 | 178 | 225 | uppercase (`A, B`) | 6 pt / 8 pt | `PROVISIONAL` |
-| IEEE | 88.9 | — | 181.6 | 230 | lowercase (`a, b`) | 6 pt / 8 pt | `PROVISIONAL` |
-| Generic | 89 | 120 | 180 | 220 | lowercase (`a, b`) | 6 pt / 7.5 pt | `UNVERIFIED` |
+| Nature | 89 | 120 | 183 | 170 | 小写 (`a, b`) | 5 pt / 7 pt | `VERIFIED` (2026-09-11) |
+| Science | 55 | 120 | 175 | 225 | 大写 (`A, B`) | 6 pt / 7 pt | `PROVISIONAL` |
+| Cell | 85 | 114 | 174 | 230 | 大写 (`A, B`) | 6 pt / 8 pt | `PROVISIONAL` |
+| PNAS | 87 | 114 | 178 | 225 | 大写 (`A, B`) | 6 pt / 8 pt | `PROVISIONAL` |
+| IEEE | 88.9 | — | 181.6 | 230 | 小写 (`a, b`) | 6 pt / 8 pt | `PROVISIONAL` |
+| Generic | 89 | 120 | 180 | 220 | 小写 (`a, b`) | 6 pt / 7.5 pt | `UNVERIFIED` |
 
-Built-in colorblind-safe palettes: `okabe_ito` (default), `tol_bright`, `tol_muted`; continuous defaults: `viridis`, `cividis`, `RdBu_r`, `PuOr`; fluorescence defaults: `magenta_green`, `cyan_yellow`.
+内置色盲友好调色板：定性 `okabe_ito`（默认）、`tol_bright`、`tol_muted`；连续 `viridis`、`cividis`、`RdBu_r`、`PuOr`；荧光双通道 `magenta_green`、`cyan_yellow`。
 
 ---
 
-## CLI Command Reference
+## CLI 命令速查
 
-| Command | Purpose |
+| 命令 | 说明 |
 |---|---|
-| `rfig presets [--json]` | Print built-in journal physical dimensions (mm) and colorblind-safe palettes |
-| `rfig inspect-data <file> [--json]` | Inspect CSV/TSV/JSON schema, missing counts, sample sizes `n`, and summary stats |
-| `rfig scaffold <FigID>` | Generate a true-to-size Python `FigureBoard` script + paired `figure.contract.yaml` |
-| `rfig check <artifact>` | Standalone geometric, font, CVD/grayscale, duplication, and claim-data audit (`--strict`, `--format md\|json\|text`) |
-| `rfig caption <contract>` | Draft a strictly factual figure caption skeleton from a contract and its source tables |
-| `rfig validate` / `render` / `package` | Contract validation, deterministic rendering, and submission bundle assembly |
-| `rfig schematic <graph.yaml>` | Render an evidence-bound `SemanticGraph` to layered editable SVG |
-| `rfig policy list\|explain\|check\|freshness\|sources` | Query dated journal policy rules, freshness status, and official source registry |
-| `rfig agent detect\|list\|install\|status\|uninstall` | Manage bundled Skill installation across `codex`, `claude`, `antigravity`, `opencode`, `generic` |
-| `rfig mcp` | Start the local stdio MCP server |
-| `rfig doctor` / `self-test` / `setup` | Verify packaged resources, fonts, profile freshness, and end-to-end rendering |
+| `rfig presets [--json]` | 列出内置期刊物理尺寸（mm）与色盲安全调色板 |
+| `rfig inspect-data <文件> [--json]` | 检查 CSV/TSV/JSON 列结构、缺失值、样本量 `n` 与统计摘要 |
+| `rfig scaffold <FigID>` | 生成精确期刊尺寸的 `FigureBoard` Python 脚本与配套契约 |
+| `rfig check <产物>` | 独立审计 PDF/SVG/栅格图（支持 `--strict`、`--cvd-proof`、`--screen-duplication`、`--format md\|json\|text`） |
+| `rfig caption <契约>` | 基于契约与真实源数据生成事实性图注骨架 |
+| `rfig validate` / `render` / `package` | 契约校验、确定性渲染与投稿级交付目录打包 |
+| `rfig schematic <graph.yaml>` | 将证据绑定 `SemanticGraph` 渲染为拓扑分层可编辑 SVG |
+| `rfig policy list\|explain\|check\|freshness\|sources` | 查询期刊策略规则、验证状态、时效与官方来源表 |
+| `rfig agent detect\|list\|install\|status\|uninstall` | 管理多 Agent 技能安装（`codex`、`claude`、`antigravity`、`opencode`、`generic`） |
+| `rfig mcp` | 启动本地 stdio MCP 服务 |
+| `rfig doctor` / `self-test` / `setup` | 诊断内置资源、字体、策略时效并运行端到端自检 |
 
-Stable exit codes: `0` success, `2` invalid contract/input, `3` policy/integrity blocked, `4` preflight/audit failure, `5` runtime environment failure, `6` unexpected internal failure.
+稳定退出码：`0` 成功，`2` 契约或输入无效，`3` 策略或图像完整性阻断，`4` 预检/审计失败，`5` 运行环境异常，`6` 未预期内部错误。
 
 ---
 
-## MCP Server Integration (`rfig mcp`)
+## MCP 服务接入（`rfig mcp`）
 
-Register `rfig mcp` in any MCP-compatible agent client (Claude Code, Codex, Antigravity, Cursor, OpenCode):
+在支持 MCP 的客户端（Claude Code、Codex、Antigravity、Cursor、OpenCode）中配置：
 
 ```json
 {
@@ -210,22 +212,22 @@ Register `rfig mcp` in any MCP-compatible agent client (Claude Code, Codex, Anti
 }
 ```
 
-- **Tools (8)**: `rfig_inspect_dataset`, `rfig_resolve_journal_policy`, `rfig_scaffold_figure`, `rfig_render_contract`, `rfig_audit_artifact`, `rfig_check_primary_image`, `rfig_draft_caption`, `rfig_package_submission`.
-- **Resources (6)**: `rfig://presets`, `rfig://rules/design-and-layout`, `rfig://rules/quantitative-plots`, `rfig://rules/color-and-typography`, `rfig://rules/microscopy-and-structure`, `rfig://rules/schematics-and-audit`.
+- **8 个原子工具**：`rfig_inspect_dataset`、`rfig_resolve_journal_policy`、`rfig_scaffold_figure`、`rfig_render_contract`、`rfig_audit_artifact`、`rfig_check_primary_image`、`rfig_draft_caption`、`rfig_package_submission`。
+- **6 份规范资源**：`rfig://presets`、`rfig://rules/design-and-layout`、`rfig://rules/quantitative-plots`、`rfig://rules/color-and-typography`、`rfig://rules/microscopy-and-structure`、`rfig://rules/schematics-and-audit`。
 
 ---
 
-## Integrity & Compliance Boundary
+## 数据诚信与合规边界
 
-- **No fabrication**: Refuses undeclared smoothing/interpolation, silent missing-value drops, bare significance stars without an explicit test & $p$-value, or uncalibrated scale bars (`um_per_px` required).
-- **Primary research images**: Raw microscopy, histology, blot, and gel images are treated as read-only evidence (`SHA-256` preserved). Destructive or generative edits (`healing`, `clone`, `content_aware`, `object_removal`, `generative_fill`, `ai_denoising`, `ai_super_resolution`) fail closed with exit code `3`.
-- **No false certification**: Automated checks report technical pass/conditional/incomplete status, policy snapshot dates, and verification levels (`VERIFIED` / `PROVISIONAL` / `UNVERIFIED`). Always review current publisher guidelines before manuscript submission.
+- **拒绝编造**：未声明的平滑/插值、静默丢弃缺失值、无统计检验名与精确 $p$ 值的裸显著性星号、无 `um_per_px` 标定的比例尺均直接报错拦截。
+- **原始研究图像保护**：显微、切片、免疫印迹与凝胶原始图只读保存 `SHA-256`，对 `healing`、`clone`、`content_aware`、`object_removal`、`generative_fill`、`ai_denoising`、`ai_super_resolution` 强制阻断（退出码 `3`）。
+- **不做虚假认证**：自动化检查只报告技术状态（`TECHNICAL_PASS` / `CONDITIONAL` / `INCOMPLETE`）、策略快照日期与验证级别（`VERIFIED` / `PROVISIONAL` / `UNVERIFIED`），投稿前仍需对照目标期刊最新作者指南做人工复核。
 
 ---
 
-## Development & Verification
+## 开发与校验
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md) for development commands and release verification evidence.
+详见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md)。
 
 ```bash
 uv sync --all-groups

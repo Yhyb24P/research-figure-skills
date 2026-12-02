@@ -1,22 +1,22 @@
-# Contributing
+# 贡献指南
 
-## Setup
+## 本地开发环境
 
 ```bash
 uv sync --all-groups
 ```
 
-Consumer installation (`uv tool install research-figure-skills` or `npm install -g @yhyb24p/research-figure`) does not require a repository clone.
+普通用户通过 `uv tool install research-figure-skills` 或 `npm install -g @yhyb24p/research-figure` 安装，无需克隆仓库。
 
-## Single Source of Truth
+## 单一真相源约定
 
-Edit canonical bundled resources under `src/research_figures/resources/` (`skills/`, `profiles/`, `references/`) and synchronize root mirrors with:
+所有随包分发的 Skill 规则、期刊策略与来源表均以 `src/research_figures/resources/`（`skills/`、`profiles/`、`references/`）为唯一真相源。修改后执行以下命令同步仓库根目录镜像：
 
 ```bash
 uv run python scripts/sync_skills.py
 ```
 
-## Verification Before Opening a PR or Release
+## 提交与发布前必跑检查
 
 ```bash
 uv run ruff check .
@@ -28,7 +28,7 @@ uv run python scripts/sync_licenses.py --check
 npm test --workspace @yhyb24p/research-figure
 ```
 
-## Invariants
+## 不可破坏的不变量
 
-- Do not weaken evidence validation, policy gating, no-fabrication checks, or primary-image integrity fail-closed behavior.
-- Any visual change to figure rendering or helpers must be verified by inspecting rendered PNGs and `accessibility_proof.png` alongside automated `rfig check --strict` gates.
+- 不得削弱证据校验、策略门控、防编造拦截或原始研究图像的 fail-closed 保护。
+- 涉及渲染样式或绘图辅助函数的任何改动，除通过 `rfig check --strict` 与单元测试外，必须实际打开渲染后的 PNG 与 `accessibility_proof.png` 完成视觉复查。
