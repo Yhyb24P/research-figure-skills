@@ -1,33 +1,29 @@
-"""Typer command line interface for V2."""
+"""Typer command line interface for Research Figure."""
 # ruff: noqa: B008
 
 import json
 import os
 import shutil
 import tempfile
+from dataclasses import asdict
 from pathlib import Path
 
 import typer
 
 from ._version import __version__
+from .agent import SUPPORTED_AGENTS, detect_agents
 from .agent import install as install_skill
 from .agent import status as skill_status
 from .agent import uninstall as uninstall_skill
-from .core import (
-    BlockedError,
-    RfigError,
-    contract_from,
-    dump_yaml,
-    inspect,
-    package,
-    policy_check,
-    profiles,
-    render,
-    schematic,
-    validate_contract,
-)
+from .audit import format_audit_markdown, inspect, summarize_dataset
+from .contracts import BlockedError, RfigError, contract_from, dump_yaml, validate_contract
+from .mcp_server import scaffold_figure_files, serve_stdio
+from .render import package, render, schematic
 from .resources import ROOT as RESOURCE_ROOT
 from .resources import read_source_registry, resource_path
+from .rules import fresh, policy_check, profiles
+from .stats import draft_caption_from_contract
+from .style import JOURNAL_PRESETS, PALETTES
 
 app = typer.Typer(no_args_is_help=True, invoke_without_command=True)
 policy = typer.Typer(no_args_is_help=True)
@@ -52,8 +48,6 @@ def callback(version: bool = typer.Option(False, "--version", is_eager=True)):
 @app.command("doctor")
 def doctor(json_output: bool = typer.Option(False, "--json")):
     import matplotlib.font_manager as fm
-
-    from .core import fresh
 
     resources_ok = all(
         RESOURCE_ROOT.joinpath(kind).is_dir()
@@ -83,12 +77,20 @@ def doctor(json_output: bool = typer.Option(False, "--json")):
         {
             "id": "RF-INSTALL-001",
             "status": "PASS" if output_ok else "FAIL",
-            "message": "current output directory is writable" if output_ok else "current output directory is not writable",
+            "message": (
+                "current output directory is writable"
+                if output_ok
+                else "current output directory is not writable"
+            ),
         },
         {
             "id": "RF-INSTALL-001",
             "status": skill_status_value,
-            "message": "agent Skill manifest valid" if skill_status_value == "PASS" else "agent Skill manifest is invalid",
+            "message": (
+                "agent Skill manifest valid"
+                if skill_status_value == "PASS"
+                else "agent Skill manifest is invalid"
+            ),
         },
         {
             "id": "RF-FONT-001",
@@ -121,8 +123,6 @@ def doctor(json_output: bool = typer.Option(False, "--json")):
 
 @app.command("self-test")
 def self_test():
-    from .core import render
-
     with tempfile.TemporaryDirectory(prefix="rfig-selftest-") as temp:
         base = Path(temp)
         fixture = resource_path("selftest", "figure.contract.yaml")
@@ -130,7 +130,9 @@ def self_test():
         shutil.copy2(fixture, base / "figure.contract.yaml")
         shutil.copy2(data, base / "metrics.csv")
         out = render(base / "figure.contract.yaml", root())
-        report = inspect(out / "SelfTest.pdf", contract_from(base / "figure.contract.yaml"))
+        report = inspect(
+            out / "SelfTest.pdf", contract_from(base / "figure.contract.yaml"), base_dir=base
+        )
         if report["overall"] != "TECHNICAL_PASS":
             raise RfigError("RF-PREFLIGHT-001 self-test preflight failed")
     typer.echo("PASS")
@@ -186,6 +188,50 @@ def new(
     typer.echo(target)
 
 
+@app.command()
+def scaffold(
+    figure_id: str,
+    journal: str = typer.Option("nature", "--journal"),
+    width: str = typer.Option("single", "--width"),
+    height_mm: float = typer.Option(65.0, "--height-mm"),
+    source: str = typer.Option("data.csv", "--source"),
+    out_dir: Path = typer.Option(Path("."), "--out-dir"),
+    json_output: bool = typer.Option(False, "--json"),
+):
+    """Generate a Python FigureBoard panel script and paired figure.contract.yaml."""
+    created = scaffold_figure_files(
+        figure_id=figure_id,
+        out_dir=out_dir,
+        journal=journal,
+        width=width,
+        height_mm=height_mm,
+        source_csv=source,
+    )
+    typer.echo(
+        json.dumps(created, indent=2)
+        if json_output
+        else f"script:   {created['script']}\ncontract: {created['contract']}"
+    )
+
+
+@app.command()
+def presets(json_output: bool = typer.Option(False, "--json")):
+    """List built-in journal physical dimensions (mm) and colorblind-safe palettes."""
+    payload = {
+        "journals": {k: asdict(v) for k, v in JOURNAL_PRESETS.items()},
+        "palettes": PALETTES,
+    }
+    if json_output:
+        typer.echo(json.dumps(payload, indent=2))
+        return
+    for name, p in JOURNAL_PRESETS.items():
+        mid = f"{p.one_half_mm:g}" if p.one_half_mm else "-"
+        typer.echo(
+            f"{name:8s}  single={p.single_mm:g}mm  1.5col={mid:>5s}mm  double={p.double_mm:g}mm  "
+            f"max_h={p.max_height_mm:g}mm  panel={p.panel_case:5s}  font>={p.min_font_pt:g}pt ({p.status})"
+        )
+
+
 def _project_contract(figure_id: str) -> Path:
     candidate = Path.cwd() / ".rfig" / "figures" / f"{figure_id}.yaml"
     if not candidate.is_file():
@@ -203,7 +249,9 @@ def run(figure_id: str, json_output: bool = typer.Option(False, "--json")):
     if any(decision.status in {"FAIL", "BLOCKED"} for decision in decisions):
         raise BlockedError("RF-POLICY-001 policy gate blocked figure")
     output = render(contract_path, root())
-    report = inspect(output / f"{contract.figure_id}.pdf", contract)
+    report = inspect(
+        output / f"{contract.figure_id}.pdf", contract, base_dir=contract_path.parent
+    )
     if report["overall"] != "TECHNICAL_PASS":
         raise RfigError("RF-PREFLIGHT-001 render preflight failed")
     payload = {"schema_version": "1", "command": "run", "status": "PASS", "output": str(output)}
@@ -245,12 +293,11 @@ def _config_path() -> Path:
 
 def _config() -> dict:
     path = _config_path()
-    data = (
-        json.loads(path.read_text())
+    return (
+        json.loads(path.read_text(encoding="utf-8"))
         if path.is_file()
         else {"network_policy": "off", "update_check": False}
     )
-    return data
 
 
 @config_app.command("path")
@@ -296,19 +343,12 @@ def agent_status(
 
 @agent.command("detect")
 def agent_detect():
-    typer.echo(
-        json.dumps(
-            {
-                "supported": ["codex"],
-                "detected": ["codex"] if (Path.home() / ".codex").exists() else [],
-            }
-        )
-    )
+    typer.echo(json.dumps(detect_agents()))
 
 
 @agent.command("list")
 def agent_list():
-    typer.echo("codex")
+    typer.echo("\n".join(SUPPORTED_AGENTS))
 
 
 @agent.command("uninstall")
@@ -365,12 +405,108 @@ def schematic_cmd(graph: Path):
 
 
 @app.command()
-def preflight(artifact: Path, contract: Path | None = None):
+def preflight(
+    artifact: Path,
+    contract: Path | None = None,
+    journal: str | None = typer.Option(None, "--journal"),
+    cvd_proof: bool = typer.Option(False, "--cvd-proof"),
+    screen_duplication: bool = typer.Option(False, "--screen-duplication"),
+):
     c = contract_from(contract) if contract else None
-    report = inspect(artifact, c)
+    proof_path = (
+        artifact.parent / f"{artifact.stem}_accessibility_proof.png" if cvd_proof else None
+    )
+    report = inspect(
+        artifact,
+        c,
+        journal=journal,
+        cvd_proof_path=proof_path,
+        base_dir=contract.parent if contract else None,
+        screen_duplication=screen_duplication,
+    )
     target = artifact.parent / "preflight.json"
     target.write_text(json.dumps(report, indent=2), encoding="utf-8")
     typer.echo(json.dumps(report, indent=2))
+
+
+@app.command()
+def check(
+    artifact: Path,
+    contract: Path | None = typer.Option(None, "--contract"),
+    journal: str | None = typer.Option(None, "--journal"),
+    cvd_proof: bool = typer.Option(True, "--cvd-proof/--no-cvd-proof"),
+    screen_duplication: bool = typer.Option(False, "--screen-duplication"),
+    strict: bool = typer.Option(False, "--strict"),
+    fmt: str = typer.Option("text", "--format"),
+    json_output: bool = typer.Option(False, "--json"),
+    out: Path | None = typer.Option(None, "--out"),
+):
+    """Standalone audit for any figure PDF, SVG, or raster (exits 4 on FAIL or --strict WARN)."""
+    c = contract_from(contract) if contract else None
+    proof_path = (
+        artifact.parent / f"{artifact.stem}_accessibility_proof.png" if cvd_proof else None
+    )
+    report = inspect(
+        artifact,
+        c,
+        journal=journal,
+        cvd_proof_path=proof_path,
+        base_dir=contract.parent if contract else None,
+        screen_duplication=screen_duplication,
+    )
+    output_format = "json" if json_output else fmt.lower().strip()
+    if output_format == "json":
+        rendered = json.dumps(report, indent=2)
+    elif output_format in {"md", "markdown"}:
+        rendered = format_audit_markdown(report)
+    else:
+        lines = [f"{item['status']:6s} {item['message']}" for item in report["checks"]]
+        if report.get("accessibility_proof"):
+            lines.append(f"PROOF  {report['accessibility_proof']}")
+        lines.append(f"OVERALL {report['overall']}")
+        rendered = "\n".join(lines)
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(rendered + "\n", encoding="utf-8")
+    typer.echo(rendered)
+    failed = report["overall"] == "INCOMPLETE" or (
+        strict and report["overall"] != "TECHNICAL_PASS"
+    )
+    if failed:
+        raise RfigError("RF-PREFLIGHT-001 figure audit failed")
+
+
+@app.command("inspect-data")
+def inspect_data_cmd(path: Path, json_output: bool = typer.Option(False, "--json")):
+    """Inspect a CSV, TSV, or JSON dataset deterministically (columns, missing values, n, stats)."""
+    summary = summarize_dataset(path)
+    if json_output:
+        typer.echo(json.dumps(summary, indent=2))
+        return
+    typer.echo(f"{summary['path']} ({summary['rows']} rows)")
+    for col, info in summary["columns"].items():
+        if "mean" in info:
+            typer.echo(
+                f"  {col:18s} {info['dtype']:8s} n={info['non_null']} missing={info['missing']} "
+                f"mean={info['mean']:.4g} sd={info['std']:.4g} [{info['min']:.4g}, {info['max']:.4g}]"
+            )
+        else:
+            typer.echo(
+                f"  {col:18s} {info['dtype']:8s} n={info['non_null']} missing={info['missing']} "
+                f"unique={info['unique']} values={info.get('sample_values', [])}"
+            )
+
+
+@app.command()
+def caption(contract: Path):
+    """Draft a strictly factual figure caption skeleton from a FigureContract."""
+    typer.echo(draft_caption_from_contract(contract_from(contract), contract.parent))
+
+
+@app.command()
+def mcp():
+    """Start the local stdio MCP server for AI coding agents."""
+    serve_stdio()
 
 
 @app.command(name="package")
@@ -421,8 +557,6 @@ def policy_check_cmd(contract: Path):
 
 @policy.command("freshness")
 def policy_freshness(journal: str = ""):
-    from .core import fresh
-
     for p in profiles(root()):
         if not journal or p["journal"] == journal:
             typer.echo(f"{p['profile_id']} {fresh(p)}")

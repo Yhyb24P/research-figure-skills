@@ -1,0 +1,10 @@
+profile_id: ieee.transactions.final.v2026-12-02
+publisher: ieee
+journal: ieee
+scope: {article_type: primary_research, submission_phase: final, artifact_class: data_visualization}
+verification: {status: PROVISIONAL, last_verified: '2026-12-02', stale_after_days: 90}
+rules:
+  - {rule_id: IEEE-WIDTH-001, property: export.width_mm, operator: in, value: [88.9, 181.6], severity: REQUIRED, source_id: IEEE-GUIDANCE}
+  - {rule_id: IEEE-HEIGHT-001, property: export.height_mm, operator: lte, value: 230, severity: REQUIRED, source_id: IEEE-GUIDANCE}
+  - {rule_id: IEEE-PANEL-001, property: typography.panel_labels, operator: eq, value: {case: lowercase}, severity: REQUIRED, source_id: IEEE-GUIDANCE}
+ai_policy: {data_visualization: {deterministic_plot: ALLOW, generative_image: FORBID}, primary_research_image: {generative_image: FORBID}}

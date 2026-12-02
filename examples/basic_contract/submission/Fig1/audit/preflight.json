@@ -1,0 +1,73 @@
+{
+  "artifact": "/home/yhshy/git_files/research-figure-skills/examples/basic_contract/outputs/Fig1/Fig1.pdf",
+  "checks": [
+    {
+      "status": "PASS",
+      "message": "PDF page count"
+    },
+    {
+      "status": "PASS",
+      "message": "PDF text objects"
+    },
+    {
+      "status": "PASS",
+      "message": "PDF outline fonts embedded"
+    },
+    {
+      "status": "PASS",
+      "message": "minimum font 6.5 pt"
+    },
+    {
+      "status": "PASS",
+      "message": "PDF text within page bounds"
+    },
+    {
+      "status": "PASS",
+      "message": "PDF text overlap check"
+    },
+    {
+      "status": "PASS",
+      "message": "physical page size (89.0x65.0 mm)"
+    },
+    {
+      "status": "PASS",
+      "message": "CVD color separation"
+    },
+    {
+      "status": "PASS",
+      "message": "non-color encoding"
+    },
+    {
+      "status": "PASS",
+      "message": "provenance"
+    },
+    {
+      "status": "PASS",
+      "message": "cited evidence panel labels present"
+    },
+    {
+      "status": "PASS",
+      "message": "claim direction matches source data (A mean=0.635)"
+    }
+  ],
+  "overall": "TECHNICAL_PASS",
+  "manual_notice": "Automated checks do not certify editorial acceptance or scientific validity; re-check current journal instructions before upload.",
+  "evidence_summary": {
+    "a": {
+      "rows": 4,
+      "groups": {
+        "A": {
+          "n": 2,
+          "mean": 0.635,
+          "sd": 0.035355
+        },
+        "B": {
+          "n": 2,
+          "mean": 0.605,
+          "sd": 0.035355
+        }
+      }
+    }
+  },
+  "accessibility_proof": "/home/yhshy/git_files/research-figure-skills/examples/basic_contract/submission/Fig1/audit/accessibility_proof.png"
+}

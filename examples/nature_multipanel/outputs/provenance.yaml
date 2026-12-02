@@ -1,0 +1,49 @@
+figure_id: FigShowcase
+journal: nature
+medium: paper
+width_mm: 183.0
+height_mm: 112.0
+palette: okabe_ito
+renderer_version: 2.1.0rc1
+python: 3.11.18
+generated_at: '2026-12-02T06:04:01.481822+00:00'
+panels:
+- id: a
+  kind: data_panel
+  source: null
+  sha256: null
+  operations: []
+  warnings: []
+- id: b
+  kind: data_panel
+  source: null
+  sha256: null
+  operations: []
+  warnings: []
+- id: c
+  kind: data_panel
+  source: null
+  sha256: null
+  operations: []
+  warnings: []
+- id: d
+  kind: data_panel
+  source: null
+  sha256: null
+  operations: []
+  warnings: []
+- id: e
+  kind: primary_research_image
+  source: /home/yhshy/git_files/research-figure-skills/examples/nature_multipanel/data/synthetic_cells.png
+  sha256: 4e09a2052265bc3e3f44e6845be7642b31b4d321ab1f31a79f9f73b94ab9caef
+  operations:
+  - op: scale_bar
+    scale_bar_um: 15
+    um_per_px: 0.25
+  - op: roi_box
+    bounds_px:
+    - 120
+    - 46
+    - 48
+    - 48
+  warnings: []

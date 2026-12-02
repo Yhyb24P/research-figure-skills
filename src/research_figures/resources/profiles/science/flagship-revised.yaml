@@ -3,5 +3,8 @@ publisher: aaas
 journal: science
 scope: {article_type: primary_research, submission_phase: revised, artifact_class: data_visualization}
 verification: {status: PROVISIONAL, last_verified: '2026-09-11', stale_after_days: 30}
-rules: [{rule_id: SCIENCE-REVISED-FORMAT-001, property: export.formats, operator: manual, value: production_files, severity: MANUAL_CHECK, source_id: SCIENCE-REVISED}]
-ai_policy: {data_visualization: {generative_image: UNKNOWN}}
+rules:
+  - {rule_id: SCIENCE-REVISED-WIDTH-001, property: export.width_mm, operator: in, value: [55, 120, 175], severity: REQUIRED, source_id: SCIENCE-REVISED}
+  - {rule_id: SCIENCE-REVISED-PANEL-001, property: typography.panel_labels, operator: eq, value: {case: uppercase}, severity: REQUIRED, source_id: SCIENCE-REVISED}
+  - {rule_id: SCIENCE-REVISED-FORMAT-001, property: export.formats, operator: manual, value: production_files, severity: MANUAL_CHECK, source_id: SCIENCE-REVISED}
+ai_policy: {data_visualization: {generative_image: UNKNOWN}, primary_research_image: {generative_image: FORBID}}

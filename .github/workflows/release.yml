@@ -24,7 +24,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - uses: actions/setup-node@v4
         with: {node-version: 20}
-      - run: PYAPP_PROJECT_NAME=yh-rfig PYAPP_PROJECT_VERSION=2.1.0rc1 cargo install pyapp --version 0.29.0 --locked
+      - run: PYAPP_PROJECT_NAME=yh-rfig PYAPP_PROJECT_VERSION=3.0.0 cargo install pyapp --version 0.29.0 --locked
       - run: uv sync --all-groups
       - run: uv run ruff check .
       - run: uv run pytest -q
@@ -65,5 +65,5 @@ jobs:
         with: {name: release-artifacts, path: dist}
       - uses: actions/setup-node@v4
         with: {node-version: 20, registry-url: 'https://registry.npmjs.org'}
-      - run: npm publish dist/npm/yhyb24p-research-figure-linux-x64-2.1.0-rc.1.tgz --provenance --access public --tag next
-      - run: npm publish dist/npm/yhyb24p-research-figure-2.1.0-rc.1.tgz --provenance --access public --tag next
+      - run: npm publish dist/npm/yhyb24p-research-figure-linux-x64-3.0.0.tgz --provenance --access public --tag latest
+      - run: npm publish dist/npm/yhyb24p-research-figure-3.0.0.tgz --provenance --access public --tag latest

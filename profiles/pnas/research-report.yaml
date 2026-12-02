@@ -1,0 +1,10 @@
+profile_id: pnas.research_report.final.v2026-12-02
+publisher: pnas
+journal: pnas
+scope: {article_type: primary_research, submission_phase: final, artifact_class: data_visualization}
+verification: {status: PROVISIONAL, last_verified: '2026-12-02', stale_after_days: 90}
+rules:
+  - {rule_id: PNAS-WIDTH-001, property: export.width_mm, operator: in, value: [87, 114, 178], severity: REQUIRED, source_id: PNAS-GUIDANCE}
+  - {rule_id: PNAS-HEIGHT-001, property: export.height_mm, operator: lte, value: 225, severity: REQUIRED, source_id: PNAS-GUIDANCE}
+  - {rule_id: PNAS-PANEL-001, property: typography.panel_labels, operator: eq, value: {case: uppercase}, severity: REQUIRED, source_id: PNAS-GUIDANCE}
+ai_policy: {data_visualization: {deterministic_plot: ALLOW, generative_image: FORBID}, primary_research_image: {generative_image: FORBID}}

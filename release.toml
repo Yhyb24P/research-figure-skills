@@ -1,7 +1,7 @@
 [release]
-python_version = "2.1.0rc1"
-npm_version = "2.1.0-rc.1"
-git_tag = "v2.1.0-rc.1"
+python_version = "3.0.0"
+npm_version = "3.0.0"
+git_tag = "v3.0.0"
 npm_package = "@yhyb24p/research-figure"
 
 [platforms]
